@@ -1,0 +1,14 @@
+#!/bin/sh
+
+set -eu
+
+if [ "$#" -ne 2 ]; then
+  echo "usage: ${0##*/} <begin-pattern> <end-pattern>" >&2
+  exit 2
+fi
+
+begin="$1" end="$2" awk '
+    $0 ~ ENVIRON["begin"] { found = 1; next }
+    found && $0 ~ ENVIRON["end"] { exit }
+    found
+'

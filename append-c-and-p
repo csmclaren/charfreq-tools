@@ -1,0 +1,23 @@
+#!/bin/sh
+
+set -eu
+
+if [ "$#" -ne 1 ]; then
+  echo "usage: ${0##*/} <column>" >&2
+  exit 2
+fi
+
+awk -F '\t' -v column="$1" '
+    {
+        rows[NR] = $0
+        values[NR] = $column
+        sum += $column
+    }
+    END {
+        for (i = 1; i <= NR; i++) {
+            cumulative += values[i]
+            printf "%s\t%s\t%.6f\t%.6f\n",
+                rows[i], cumulative, values[i] / sum * 100, cumulative / sum * 100
+        }
+    }
+'
